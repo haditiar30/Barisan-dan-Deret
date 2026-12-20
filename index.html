@@ -330,10 +330,19 @@ try { profil = JSON.parse(localStorage.getItem('deret-profil') || '{}') || {}; }
 let stage = 'profil', ujian = null, S = null, tick = null, deadline = 0, sending = false, pending = null;
 let ev = {tab: 0, fokus: 0, salin: 0};
 const box = () => $('quiz');
+
+/* Panggilan ke API Apps Script (doPost).
+   Isi API dengan URL deployment yang berakhiran /exec.
+   Body sengaja berupa teks biasa (bukan application/json) agar tidak memicu preflight CORS. */
+const API = 'https://script.google.com/macros/s/ID_DEPLOYMENT_ANDA/exec';
 function call(fn, args, ok, fail) {
-  const run = window.google && google.script && google.script.run;
-  if (!run) { fail({message: 'Buka aplikasi lewat tautan Apps Script.'}); return; }
-  run.withSuccessHandler(ok).withFailureHandler(fail)[fn](...args);
+  const ctl = new AbortController();
+  const to = setTimeout(() => ctl.abort(), 30000);
+  fetch(API, {method: 'POST', body: JSON.stringify({fn, args}), signal: ctl.signal})
+    .then(r => r.json())
+    .then(r => r.error ? fail({message: r.error}) : ok(r.data))
+    .catch(e => fail({message: e.name === 'AbortError' ? 'Koneksi terlalu lama' : 'Koneksi gagal'}))
+    .finally(() => clearTimeout(to));
 }
 const errText = e => (e && e.message ? String(e.message).replace(/^Error:\s*/, '') : 'terjadi kesalahan');
 
