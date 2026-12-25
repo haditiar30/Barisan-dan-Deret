@@ -334,7 +334,7 @@ const box = () => $('quiz');
 /* Panggilan ke API Apps Script (doPost).
    Isi API dengan URL deployment yang berakhiran /exec.
    Body sengaja berupa teks biasa (bukan application/json) agar tidak memicu preflight CORS. */
-const API = https://script.google.com/macros/s/AKfycbwKSM5gq8Dy1DTwAzfZNA-gOWEDcmiJwuBRMQ93x53R-6Zmf83uLKNNuaUDyDQJEpc/exec';
+const API = 'https://script.google.com/macros/s/AKfycbwKSM5gq8Dy1DTwAzfZNA-gOWEDcmiJwuBRMQ93x53R-6Zmf83uLKNNuaUDyDQJEpc/exec';
 function call(fn, args, ok, fail) {
   const ctl = new AbortController();
   const to = setTimeout(() => ctl.abort(), 30000);
